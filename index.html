@@ -1,34 +1,503 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coldstream Compute — Developer Utilities & Compute Infrastructure</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 720px; margin: 60px auto; padding: 0 20px; line-height: 1.6; color: #1f2937; }
-    h1 { font-size: 2rem; margin-bottom: 0.25rem; }
-    .sub { color: #4b5563; font-size: 1.1rem; margin-bottom: 2rem; }
-    h2 { font-size: 1.2rem; margin-top: 2rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.4rem; }
-    ul { padding-left: 1.2rem; }
-    footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #e5e7eb; font-size: 0.9rem; color: #6b7280; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coldstream Compute</title>
+<meta name="description" content="Coldstream Compute builds developer utilities, API endpoints, and compute workflow infrastructure. Winnipeg, MB, Canada.">
+<meta name="theme-color" content="#06303a">
+<meta property="og:title" content="Coldstream Compute">
+<meta property="og:description" content="Developer utilities, API endpoints, and compute workflow infrastructure.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306303a'/%3E%3Cg fill='none' stroke='%23c5ebe8' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M4 10c6 0 6-4 12-4s6 4 12 4M4 22c6 0 6 4 12 4s6-4 12-4'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ff5f40'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;700;800&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE a winter poster for a small infrastructure company, calm and exact
+   IDEA a cold prairie river: work enters upstream, parts cleanly around three stones, arrives downstream
+   PICTURE a live flow field solved every frame; the visitor's pointer is a fourth stone
+   COLOUR deep river #06303a, ice #c5ebe8, snow #f6fcfb, one fishing-float red #ff5f40
+   TYPE Host Grotesk + Spline Sans Mono for real code only
+   LAYOUT name across the top, river full-bleed to the snowbank; phone: name, line, button, river */
+:root{color-scheme:light;--deep:#06303a;--dark:#03222a;--water:#0d6670;--ice:#c5ebe8;--snow:#f6fcfb;--ink:#05272f;--soft:#2c545b;--red:#ff5f40;--line:#05272f2e;--sans:"Host Grotesk","Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;--mono:"Spline Sans Mono",Consolas,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--dark)}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3,p,ul,ol,pre,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;z-index:9;background:#fff;padding:10px 16px}
+.skip:focus{left:8px}
+.band{padding:clamp(56px,7vw,112px) max(5vw,20px)}
+.in{max-width:1240px;margin-inline:auto}
+h2{font-size:clamp(32px,4.2vw,52px);font-weight:700;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+h3{font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.head{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 64px;align-items:end;margin-bottom:clamp(28px,3.5vw,48px)}
+.head p{max-width:56ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:999px;background:var(--red);color:var(--dark);font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,transform .15s}
+.btn:hover{background:#ff7d62}
+.btn:active{transform:scale(.97)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:none;font-size:16px;font-weight:500;cursor:pointer}
+.pill:hover{background:#ffffff40}
+.pill[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.note{font-size:14px;margin-top:16px}
+
+/* hero */
+.hero{position:relative;background:linear-gradient(var(--deep) 30%,var(--water));color:#fff;display:grid;grid-template-rows:auto auto minmax(400px,1fr);min-height:min(100svh,1080px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px max(5vw,20px,(100vw - 1240px)/2)}
+.mark{display:flex;align-items:center;min-height:44px}
+.mark svg{width:44px;height:44px;display:block}
+nav ul{display:flex;align-items:center;gap:clamp(14px,2.4vw,34px)}
+nav li a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:500;text-decoration:none}
+nav li a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.top{padding:clamp(10px,2.4vh,34px) max(5vw,20px,(100vw - 1240px)/2) 0;width:100%}
+h1{font-size:clamp(48px,8.7vw,126px);font-weight:800;line-height:.95;letter-spacing:-.008em;margin-left:-.04em}
+.lead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 48px;margin-top:clamp(18px,2.6vw,36px)}
+.lead p{font-size:clamp(19px,1.75vw,24px);line-height:1.35;max-width:34em;text-wrap:balance}
+.river{position:relative;overflow:hidden;touch-action:pan-y}
+.river canvas{position:absolute;inset:0;width:100%;height:100%}
+.stone{position:absolute;display:grid;place-items:center;border-radius:50%;transform:translate(-50%,-50%);color:#fff;font-size:clamp(17px,1.6vw,24px);font-weight:700;text-decoration:none}
+.stone span{border-bottom:2px solid transparent;transform:translateY(80%)}
+.stone:hover span{border-color:var(--red)}
+.bank{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(34px,5vw,74px);display:block;pointer-events:none}
+
+/* utilities */
+#utilities{background:var(--ice)}
+.bench{background:#fff;border-radius:20px;overflow:hidden}
+.bench .pills{padding:18px 20px;border-bottom:1px solid var(--line)}
+.bench .pill:hover{background:var(--ice)}
+.bench .pill[aria-pressed=true]:hover{background:var(--ink)}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pane{display:grid;grid-template-rows:52px 1fr;padding:0 20px 20px}
+.pane+.pane{border-left:1px solid var(--line)}
+.cap{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:16px}
+.txt{min-height:44px;border:0;background:none;padding:0 4px;font-size:16px;font-weight:500;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.pane textarea,.pane pre{width:100%;height:260px;margin:0;padding:16px;border-radius:12px;font:clamp(14px,1.4vw,16px)/1.6 var(--mono);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.pane textarea{border:1.5px solid #05272f70;background:#fff;resize:none}
+.pane pre{background:var(--dark);color:#dff5f3}
+.pane pre.err{color:#ffb5a5}
+
+/* endpoints */
+#endpoints{background:var(--deep);color:#fff}
+#endpoints .head p,#endpoints .note{color:#c9e4e3}
+.call{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px}
+.card{background:var(--dark);border-radius:20px;padding:22px 24px 24px;display:flex;flex-direction:column}
+.card h3{margin-bottom:14px}
+.card .pill{border-color:#ffffff66}
+.card .pill:hover{background:#ffffff1f}
+.card .pill[aria-pressed=true]{background:var(--ice);border-color:var(--ice);color:var(--ink)}
+.card pre{margin-top:18px;font:15px/1.65 var(--mono);color:#d3efec;overflow-x:auto;flex:1}
+.client{margin-top:18px;padding-top:16px;border-top:1px solid #ffffff2b;min-height:5.6em}
+.client b{display:block}
+.st{color:#fff;font-weight:500}
+.st.bad{color:#ff9a85}
+
+/* workflows */
+#workflows{background:var(--snow)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:18px 44px;align-items:end;margin-bottom:22px}
+.ctl label{font-weight:700}
+.chk{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;white-space:nowrap}
+input[type=checkbox]{appearance:none;flex:none;width:24px;height:24px;margin:0;border:2px solid currentColor;border-radius:6px;display:grid;place-items:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--red);border-color:var(--red)}
+input[type=checkbox]:checked::after{content:"";width:11px;height:6px;border:solid var(--dark);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+input[type=range]{appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:var(--ice)}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:var(--ice)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--red);border:4px solid var(--snow);box-shadow:0 0 0 2px var(--ink)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--red);border:4px solid var(--snow);box-shadow:0 0 0 2px var(--ink)}
+.total{font-size:clamp(44px,6vw,80px);font-weight:800;line-height:.9;letter-spacing:-.04em;white-space:nowrap;min-width:3.1em;text-align:right;font-variant-numeric:tabular-nums}
+.lanes{background:var(--deep);border-radius:20px;padding:20px;display:grid;gap:6px;height:400px;grid-auto-rows:minmax(0,1fr)}
+.lane{position:relative;background:#ffffff12;border-radius:8px}
+.job{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--ice);border-right:3px solid var(--deep);color:var(--ink);font-size:14px;font-weight:700;display:grid;place-items:center;overflow:hidden;transition:left .35s,width .35s}
+.job.b{background:#79c4c4}
+.job.fail{background:var(--red)}
+.job.retry{background:#fff;box-shadow:inset 0 0 0 3px var(--red)}
+.axis{display:flex;justify-content:space-between;font-size:14px;margin:8px 20px 0;font-variant-numeric:tabular-nums}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 36px;margin-top:clamp(36px,4vw,56px);padding-top:28px;border-top:2px solid var(--ink)}
+.parts p{margin-top:8px;font-size:16px;color:var(--soft)}
+
+/* contact */
+#contact{background:var(--ice)}
+.reach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px}
+.steps{margin-top:28px;display:grid;gap:18px}
+.steps p{color:var(--soft);font-size:16px}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:30px;padding-top:24px;border-top:2px solid var(--ink)}
+.mail a{font-size:clamp(20px,2.1vw,26px);font-weight:700;letter-spacing:-.015em;overflow-wrap:anywhere}
+form{background:#fff;border-radius:20px;padding:clamp(22px,2.6vw,36px);display:grid;gap:18px;align-content:start}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:2px}
+legend,.lab{font-weight:700;padding:0;margin-bottom:6px;display:block}
+form textarea{width:100%;min-height:150px;padding:14px 16px;border:1.5px solid #05272f70;border-radius:12px;background:#fff;font-size:16px;resize:vertical}
+form .note{margin:0;color:var(--soft)}
+
+/* footer */
+footer{background:var(--dark);color:#d7efed}
+.scene{display:block;width:100%;height:clamp(230px,25vw,380px);margin-top:-1px;background:var(--ice)}
+.foot{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;align-items:center;padding:22px max(5vw,20px,(100vw - 1240px)/2);font-size:16px}
+.foot a{min-height:44px;display:inline-flex;align-items:center;overflow-wrap:anywhere}
+
+@media(max-width:900px){
+.parts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.call,.reach,.head{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+.hero{grid-template-rows:auto auto minmax(350px,1fr)}
+nav{padding-block:12px}
+nav li:not(:last-child){display:none}
+h1{font-size:clamp(44px,15vw,90px)}
+.stone{font-size:15px}
+.panes{grid-template-columns:minmax(0,1fr)}
+.pane+.pane{border-left:0;border-top:1px solid var(--line)}
+.pane textarea{height:150px;font-size:16px}
+.pane pre{height:290px}
+.ctl{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.ctl>:first-child{grid-column:1/-1}
+.lanes{padding:12px;height:340px}
+.axis{margin-inline:12px}
+.card{padding:20px 18px}
+.card pre{font-size:13px}
+}
+@media(max-width:430px){.parts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
 </head>
 <body>
-  <h1>Coldstream Compute</h1>
-  <p class="sub">Developer utilities, API endpoints, and compute workflow infrastructure.</p>
+<a class="skip" href="#utilities">Skip to content</a>
 
-  <h2>Products & Services</h2>
-  <ul>
-    <li><strong>API & Automation Subscriptions:</strong> Lightweight API endpoints, deployment automation scripts, and system telemetry tools for local and cloud compute workloads.</li>
-    <li><strong>Workstation & Test Equipment:</strong> Specialized hardware accessories, test benches, and workstation components for engineering teams.</li>
-  </ul>
+<header class="hero" id="top">
+  <nav aria-label="Main">
+    <a class="mark" href="#top" aria-label="Coldstream Compute, top of page">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><g fill="none" stroke="#c5ebe8" stroke-width="2.6" stroke-linecap="round"><path d="M2 8c10 0 11-4 20-4s10 4 20 4"/><path d="M2 16c9 0 10-5 20-5s11 5 20 5"/><path d="M2 28c9 0 10 5 20 5s11-5 20-5"/><path d="M2 36c10 0 11 4 20 4s10-4 20-4"/></g><circle cx="22" cy="22" r="6" fill="#ff5f40"/></svg>
+    </a>
+    <ul>
+      <li><a href="#utilities">Utilities</a></li>
+      <li><a href="#endpoints">Endpoints</a></li>
+      <li><a href="#workflows">Workflows</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <div class="top">
+    <h1>Coldstream Compute</h1>
+    <div class="lead">
+      <p>Developer utilities, API endpoints, and compute workflow infrastructure.</p>
+      <a class="btn" href="#contact">Start a project</a>
+    </div>
+  </div>
+  <div class="river" id="river">
+    <canvas id="flow" aria-hidden="true"></canvas>
+    <a class="stone" href="#utilities"><span>Utilities</span></a>
+    <a class="stone" href="#endpoints"><span>Endpoints</span></a>
+    <a class="stone" href="#workflows"><span>Workflows</span></a>
+    <svg class="bank" viewBox="0 0 1440 74" preserveAspectRatio="none" aria-hidden="true"><path fill="#f6fcfb" d="M0 34C150 4 290 8 450 30s300 30 470 8 330-36 520-6v42H0z"/><path fill="#c5ebe8" d="M0 54C170 30 330 32 520 48s300 22 480 4 290-18 440 2v20H0z"/></svg>
+  </div>
+</header>
 
-  <h2>Billing & Support</h2>
-  <p>Subscriptions are billed monthly or annually and can be canceled at any time prior to the next billing cycle. Hardware accessories include a 30-day return window for unused items in original condition.</p>
-  <p>Contact: <a href="mailto:hollyray1958@gmail.com">hollyray1958@gmail.com</a></p>
+<main>
+<section class="band" id="utilities"><div class="in">
+  <div class="head">
+    <h2>Small tools that do one job and get out of the way</h2>
+    <p>We build the utilities teams reach for every day: formatters, encoders, hashers, converters and command-line helpers. This one works. Everything you type stays in your browser.</p>
+  </div>
+  <div class="bench">
+    <div class="pills" id="ops" role="group" aria-label="Choose a tool"></div>
+    <div class="panes">
+      <div class="pane"><div class="cap"><label for="src">Input</label><button class="txt" id="reset" type="button">Reset</button></div><textarea id="src" spellcheck="false" autocomplete="off"></textarea></div>
+      <div class="pane"><div class="cap"><span>Output</span><button class="txt" id="copyOut" type="button">Copy</button></div><pre id="out" aria-live="polite" tabindex="0"></pre></div>
+    </div>
+  </div>
+</div></section>
 
-  <footer>
-    &copy; 2026 Coldstream Compute. Winnipeg, MB, Canada.
-  </footer>
+<section class="band" id="endpoints"><div class="in">
+  <div class="head">
+    <h2>Endpoints that tell your code what happened</h2>
+    <p>Success is the easy response to design. We put the same care into the failures, so a client can read the answer and know whether to fix the request, wait, or try again.</p>
+  </div>
+  <div class="call">
+    <div class="card">
+      <h3>The request</h3>
+      <div class="pills" id="langs" role="group" aria-label="Language"></div>
+      <pre id="req" tabindex="0"></pre>
+      <div><button class="txt" id="copyReq" type="button">Copy request</button></div>
+    </div>
+    <div class="card">
+      <h3>The response</h3>
+      <div class="pills" id="codes" role="group" aria-label="Response"></div>
+      <pre id="res" aria-live="polite" tabindex="0"></pre>
+      <div class="client"><b>What the client does</b><span id="does"></span></div>
+    </div>
+  </div>
+  <p class="note">Example contract. Host, paths and field names are illustrative.</p>
+</div></section>
+
+<section class="band" id="workflows"><div class="in">
+  <div class="head">
+    <h2>Workflows that keep moving when a job fails</h2>
+    <p>Queues, workers and schedules for work too long for a single request. Add workers and watch the same 24 jobs finish sooner, then break one and see the run recover.</p>
+  </div>
+  <div class="ctl">
+    <div><label for="wk">Workers: <span id="wkN">4</span></label><input type="range" id="wk" min="1" max="8" value="4"></div>
+    <label class="chk" for="brk"><input type="checkbox" id="brk" checked>Break job 7</label>
+    <output class="total" id="total" for="wk brk"></output>
+  </div>
+  <div class="lanes" id="lanes" role="img"></div>
+  <div class="axis" id="axis" aria-hidden="true"></div>
+  <p class="note" id="sum"></p>
+  <div class="parts">
+    <div><h3>Queues</h3><p>Work is written down before it starts, so a restart never loses a job.</p></div>
+    <div><h3>Retries</h3><p>Failed jobs back off and run again. Idempotency keys stop double effects.</p></div>
+    <div><h3>Schedules</h3><p>Run on a clock, on an event, or when another job finishes.</p></div>
+    <div><h3>Run history</h3><p>Each attempt keeps its input, output, duration and error, ready to replay.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="contact"><div class="in reach">
+  <div>
+    <h2>Tell us what you need to run</h2>
+    <ol class="steps">
+      <li><h3>Describe the job</h3><p>What goes in, what should come out, and what breaks today.</p></li>
+      <li><h3>Agree the contract</h3><p>Inputs, outputs, limits and failure cases, on paper before any code.</p></li>
+      <li><h3>Build and hand over</h3><p>A running system, with the docs your team needs to operate it.</p></li>
+    </ol>
+    <div class="mail"><a href="mailto:Hollyray1958@gmail.com">Hollyray1958@gmail.com</a><button class="txt" id="copyMail" type="button">Copy address</button></div>
+  </div>
+  <form id="brief">
+    <fieldset><legend>I'm interested in</legend>
+      <label class="chk" for="n1"><input type="checkbox" id="n1" value="Developer utilities">Developer utilities</label>
+      <label class="chk" for="n2"><input type="checkbox" id="n2" value="API endpoints">API endpoints</label>
+      <label class="chk" for="n3"><input type="checkbox" id="n3" value="Compute workflows">Compute workflows</label>
+    </fieldset>
+    <div><label class="lab" for="msg">What should it do?</label><textarea id="msg" placeholder="Every night we take new files from storage, convert them, and post the results to our API."></textarea></div>
+    <button class="btn" type="submit">Open email draft</button>
+    <p class="note" id="formNote" aria-live="polite">Opens your own mail app with this filled in. Nothing is sent from this page.</p>
+  </form>
+</div></section>
+</main>
+
+<footer>
+  <svg class="scene" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A cable-stayed footbridge over a winter river at dusk">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#c5ebe8"/><stop offset="1" stop-color="#5fb3b6"/></linearGradient>
+      <linearGradient id="riv" x2="0" y2="1"><stop stop-color="#1a7680"/><stop offset="1" stop-color="#03222a"/></linearGradient>
+    </defs>
+    <rect width="1440" height="360" fill="url(#sky)"/>
+    <circle cx="900" cy="128" r="46" fill="#ff5f40"/>
+    <path fill="#8fcfcf" d="M0 214c190-24 350-16 520-6s330-20 520-8 270 6 400-4v80H0z"/>
+    <g id="trees"></g>
+    <rect y="248" width="1440" height="112" fill="url(#riv)"/>
+    <g id="bridge"></g>
+    <g stroke="#c5ebe8" stroke-width="2.5" stroke-linecap="round" opacity=".45"><path d="M520 282h150M760 300h210M610 322h120M900 270h90M420 306h70M1010 330h150"/></g>
+    <path stroke="#ff5f40" stroke-width="5" stroke-linecap="round" opacity=".8" d="M868 262h64M880 276h40M890 290h22"/>
+    <path fill="#f6fcfb" d="M0 238c130-8 240 8 330 42s150 50 260 80H0z"/>
+    <path fill="#c5ebe8" d="M0 290c120 0 220 24 320 70H0z"/>
+    <path fill="#f6fcfb" d="M1440 244c-90-4-170 16-240 50s-110 46-190 66h430z"/>
+    <path fill="#c5ebe8" d="M1440 300c-80 4-150 28-210 60h210z"/>
+  </svg>
+  <div class="foot"><span>© 2026 Coldstream Compute. Winnipeg, MB, Canada.</span><a href="mailto:Hollyray1958@gmail.com">Hollyray1958@gmail.com</a></div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const copy=async(btn,text)=>{
+  const was=btn.dataset.t||(btn.dataset.t=btn.textContent);
+  try{await navigator.clipboard.writeText(text);btn.textContent='Copied'}
+  catch{const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();btn.textContent=document.execCommand('copy')?'Copied':'Copy failed';a.remove()}
+  setTimeout(()=>btn.textContent=was,1600);
+};
+const pills=(box,names,pick)=>{
+  box.innerHTML=names.map((n,i)=>`<button class="pill" type="button" aria-pressed="${!i}">${n}</button>`).join('');
+  const all=[...box.children];
+  all.forEach((b,i)=>b.onclick=()=>{all.forEach(x=>x.setAttribute('aria-pressed',x===b));pick(i)});
+  pick(0);
+};
+
+/* river: potential flow around cylinders, re-solved every frame */
+const box=$('river'), cv=$('flow'), g=cv.getContext('2d'), links=[...box.querySelectorAll('.stone')];
+let W=0,H=0,stones=[],lines=[],live=true,raf=0;
+const ptr={x:0,y:0,r:0,want:0};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const size=()=>{
+  W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;
+  const d=Math.min(devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+  const wide=W>700, R=Math.max(54,Math.min(W*.085,H*.215,118));
+  const pos=wide?[[.2,.5],[.5,.42],[.79,.54]]:[[.2,.62],[.5,.25],[.8,.6]];
+  stones=pos.map(([a,b],i)=>({x:W*a,y:H*b,r:R*(wide?[1,1.12,.94][i]:1),k:i*2.1+.6}));
+  stones.forEach((s,i)=>{const e=links[i].style;e.left=s.x+'px';e.top=s.y+'px';e.width=e.height=s.r*2+'px'});
+  seed=7;const n=Math.round(Math.min(96,H/6));
+  lines=Array.from({length:n},(_,i)=>({y:(i+.5)/n*(H+60)-20,w:.7+rnd()*1.5,dash:40+rnd()*150,gap:120+rnd()*320,v:60+rnd()*110,o:rnd()*900,hue:rnd(),red:i>n*.2&&i%13===6}));sides();
+};
+/* bend: where a streamline that starts d from a cylinder's axis passes it, at distance dx along */
+const bend=(raw,dx,R)=>{
+  const ax=Math.abs(dx),m=Math.max(0,Math.min(1,(2.3*R-ax)/(1.4*R)));if(!m)return raw;
+  const d=Math.max(0,raw),k=R*R,lo=Math.sqrt(Math.max(k-dx*dx,1e-4));let y=Math.max(d+R,lo);
+  for(let i=0;i<9;i++){const q=dx*dx+y*y;y=Math.max(lo,y-(y-k*y/q-d)/Math.max(.08,1-k*(dx*dx-y*y)/(q*q)))}
+  return raw+(y-raw)*m*m*(3-2*m);
+};
+/* the side a line takes is fixed at each stone's axis, so no line ever jumps across */
+const past=(y,x,s,R,side)=>s.y+side*bend(side*(y-s.y),x-s.x,R);
+const at=(l,x,t,n=stones.length)=>{
+  let y=l.y;for(let i=0;i<n;i++){const s=stones[i];y=past(y,x,s,s.r*1.1,l.side[i])}
+  return n<stones.length?y:y+Math.min(5,W*.008)*Math.sin(x*.005+t*.5+l.y*.004);
+};
+const sides=()=>lines.forEach(l=>{l.side=[];stones.forEach((s,i)=>l.side.push(at(l,s.x,0,i)<s.y?-1:1))});
+const solve=t=>lines.map(l=>{
+  const p=[],on=ptr.r>2,side=on&&at(l,ptr.x,t)<ptr.y?-1:1;
+  for(let x=-16;x<W+24;x+=7){const y=at(l,x,t);p.push(x,on?past(y,x,ptr,ptr.r,side):y)}
+  return p;
+});
+const rock=s=>{
+  const edge=a=>s.r*(1+.035*Math.sin(3*a+s.k)+.025*Math.sin(5*a-s.k));
+  g.fillStyle='#03222a66';g.beginPath();g.ellipse(s.x+s.r*.1,s.y+s.r*.12,s.r*1.02,s.r*.98,0,0,7);g.fill();
+  const p=new Path2D();for(let a=0;a<6.3;a+=.1)p.lineTo(s.x+Math.cos(a)*edge(a),s.y+Math.sin(a)*edge(a));p.closePath();
+  const f=g.createLinearGradient(s.x-s.r,s.y-s.r,s.x+s.r*.6,s.y+s.r);f.addColorStop(0,'#24505a');f.addColorStop(1,'#021a20');
+  g.fillStyle=f;g.fill(p);g.save();g.clip(p);
+  const cap=(dy,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(s.x-s.r*1.2,s.y-s.r*1.3);for(let i=-1.2;i<=1.21;i+=.05)g.lineTo(s.x+i*s.r,s.y+s.r*(dy+.07*Math.sin(i*6+s.k)+.05*Math.sin(i*11+s.k)+.22*i*i));g.lineTo(s.x+s.r*1.2,s.y-s.r*1.3);g.fill()};
+  cap(-.2,'#8fcfcf');cap(-.29,'#f6fcfb');g.restore();
+};
+const draw=ms=>{
+  const t=ms/1000;g.clearRect(0,0,W,H);ptr.r+=(ptr.want-ptr.r)*.09;
+  g.lineJoin=g.lineCap='round';
+  const pts=solve(t);
+  for(const[i,l]of lines.entries()){
+    const p=pts[i],e=p.length;g.beginPath();g.moveTo(p[0],p[1]);
+    for(let k=2;k<e-2;k+=2)g.quadraticCurveTo(p[k],p[k+1],(p[k]+p[k+2])/2,(p[k+1]+p[k+3])/2);
+    g.setLineDash([]);g.lineWidth=l.w;g.strokeStyle=`rgba(126,205,205,.3)`;g.stroke();
+    g.setLineDash([l.dash,l.gap]);g.lineDashOffset=-(t*l.v+l.o);g.lineWidth=l.w*1.5;
+    g.strokeStyle=l.hue>.45?`rgba(234,250,248,.85)`:`rgba(143,214,214,.8)`;g.stroke();
+    if(l.red){g.setLineDash([26,900]);g.lineDashOffset=-(t*l.v*1.5+l.o*2);g.lineWidth=5;g.strokeStyle='#ff5f40';g.stroke()}
+  }
+  g.setLineDash([]);const m=g.createLinearGradient(0,0,0,H*.3);m.addColorStop(0,'#000');m.addColorStop(.12,'#000');m.addColorStop(1,'#0000');
+  g.globalCompositeOperation='destination-out';g.fillStyle=m;g.fillRect(0,0,W,H*.3);g.globalCompositeOperation='source-over';stones.forEach(rock);
+};
+const loop=ms=>{draw(ms);raf=live?requestAnimationFrame(loop):0};
+const ro=new ResizeObserver(()=>{size();if(W&&H)draw(still?2000:performance.now())});ro.observe(box);
+size();
+if(still)draw(2000);
+else{
+  const io=new IntersectionObserver(e=>{live=e[0].isIntersecting;if(live&&!raf)raf=requestAnimationFrame(loop)});io.observe(box);
+  box.addEventListener('pointermove',e=>{const r=box.getBoundingClientRect();ptr.x=e.clientX-r.left;ptr.y=e.clientY-r.top;ptr.want=e.target.closest('.stone')?0:Math.min(64,W*.12)});
+  for(const n of['pointerleave','pointercancel'])box.addEventListener(n,()=>ptr.want=0);
+  raf=requestAnimationFrame(loop);
+}
+
+/* working utilities */
+const enc=s=>{let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return btoa(b)};
+const dec=s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0)));
+const json='{"service":"coldstream","region":"winnipeg","workers":4,"retry":{"max":3,"backoff":"exponential"}}';
+const ops=[
+  {n:'Format JSON',s:json,f:s=>JSON.stringify(JSON.parse(s),null,2)},
+  {n:'Minify JSON',s:JSON.stringify(JSON.parse(json),null,2),f:s=>JSON.stringify(JSON.parse(s))},
+  {n:'Encode Base64',s:'Cold water runs clear.',f:enc},
+  {n:'Decode Base64',s:enc('Cold water runs clear.'),f:dec,e:'That is not valid Base64 text. Check for missing or extra characters.'},
+  {n:'SHA-256',s:'coldstream',f:async s=>{if(!globalThis.crypto?.subtle)throw Error('SHA-256 needs a secure (https) page.');const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}},
+  {n:'Unix time',s:String(Math.floor(Date.now()/1000)),f:s=>{s=s.trim();const num=/^-?\d+$/.test(s),d=new Date(num?(s.replace('-','').length>11?+s:s*1000):s);if(isNaN(d))throw Error('Enter a Unix timestamp or a date such as 2026-01-15T09:30.');return`Unix      ${Math.floor(d/1000)}\nUTC       ${d.toISOString()}\nLocal     ${d.toLocaleString()}\nWinnipeg  ${d.toLocaleString('en-CA',{timeZone:'America/Winnipeg'})}`}}
+];
+ops.forEach(o=>o.v=o.s);
+let op=0,turn=0;
+const run=async()=>{
+  const o=ops[op],me=++turn,out=$('out');o.v=$('src').value;let r='',bad=false;
+  if(!o.v.trim())r='Type or paste something on the input side.';
+  else try{r=await o.f(o.v)}catch(e){bad=true;r=o.e||e.message}
+  if(me===turn){out.textContent=r;out.className=bad?'err':''}
+};
+$('src').oninput=run;
+pills($('ops'),ops.map(o=>o.n),i=>{op=i;$('src').value=ops[i].v;run()});
+$('reset').onclick=()=>{$('src').value=ops[op].s;run()};
+$('copyOut').onclick=e=>copy(e.currentTarget,$('out').textContent);
+
+/* example contract */
+const langs=[['curl',`curl https://api.example.com/v1/jobs \\
+  -H "Authorization: Bearer $API_KEY" \\
+  -H "Idempotency-Key: report-0142" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "task": "render-report",
+    "input": "reports/0142.json"
+  }'`],['JavaScript',`const res = await fetch(
+  "https://api.example.com/v1/jobs", {
+  method: "POST",
+  headers: {
+    "Authorization": \`Bearer \${API_KEY}\`,
+    "Idempotency-Key": "report-0142",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    task: "render-report",
+    input: "reports/0142.json"
+  })
+});`],['Python',`import requests
+
+res = requests.post(
+    "https://api.example.com/v1/jobs",
+    headers={
+        "Authorization": f"Bearer {API_KEY}",
+        "Idempotency-Key": "report-0142",
+    },
+    json={
+        "task": "render-report",
+        "input": "reports/0142.json",
+    },
+)`]];
+pills($('langs'),langs.map(l=>l[0]),i=>$('req').textContent=langs[i][1]);
+$('copyReq').onclick=e=>copy(e.currentTarget,$('req').textContent);
+const codes=[
+  ['Accepted','HTTP/1.1 202 Accepted','Location: /v1/jobs/job_7f3a\nX-Request-Id: req_91c2',{id:'job_7f3a',status:'queued',task:'render-report'},'Keeps the job id and checks its location for the result. Sending the same key again returns this same job.'],
+  ['Bad input','HTTP/1.1 422 Unprocessable Content','X-Request-Id: req_91c3',{error:'invalid_input',field:'input',message:'reports/0142.json was not found',retry:false},'Stops and shows the message. The named field has to change, so trying again would not help.'],
+  ['Too fast','HTTP/1.1 429 Too Many Requests','Retry-After: 4\nX-Request-Id: req_91c4',{error:'rate_limited',message:'Wait 4 seconds before the next request',retry:true},'Waits the four seconds it was given, then sends the same request again.'],
+  ['Unavailable','HTTP/1.1 503 Service Unavailable','Retry-After: 30\nX-Request-Id: req_91c5',{error:'unavailable',message:'No job was created',retry:true},'Backs off and retries with the same key, so the job can never be created twice.']
+];
+pills($('codes'),codes.map(c=>c[0]),i=>{
+  const c=codes[i],st=document.createElement('span');st.className=i?'st bad':'st';st.textContent=c[1];
+  $('res').replaceChildren(st,'\n'+c[2]+'\n\n'+JSON.stringify(c[3],null,2));$('does').textContent=c[4];
+});
+
+/* workflow simulation */
+seed=41;const jobs=Array.from({length:24},(_,i)=>({n:i+1,d:3+Math.floor(rnd()*6)}));
+const plan=(k,brk)=>{
+  const free=Array(k).fill(0),q=jobs.map(j=>({...j,at:0})),done=[];
+  while(q.length){
+    const w=free.indexOf(Math.min(...free));
+    let i=q.findIndex(j=>j.at<=free[w]);
+    if(i<0)i=q.reduce((b,j,x)=>j.at<q[b].at?x:b,0);
+    const j=q.splice(i,1)[0],s=Math.max(free[w],j.at),fail=brk&&j.n===7&&!j.re,e=s+(fail?2:j.d);
+    done.push({n:j.n,w,s,e,fail,re:j.re});free[w]=e;
+    if(fail)q.unshift({...j,at:e+2,re:true});
+  }
+  return{done,end:Math.max(...free)};
+};
+const flow=()=>{
+  const k=+$('wk').value,brk=$('brk').checked,p=plan(k,brk),one=plan(1,brk).end;
+  $('wkN').textContent=k;$('total').textContent=p.end+' s';
+  $('lanes').innerHTML=Array.from({length:k},(_,w)=>'<div class="lane">'+p.done.filter(d=>d.w===w).map(d=>`<div class="job ${d.fail?'fail':d.re?'retry':d.n%2?'':'b'}" style="left:${d.s/p.end*100}%;width:${(d.e-d.s)/p.end*100}%">${(d.e-d.s)/p.end*$('lanes').clientWidth>22?d.n:''}</div>`).join('')+'</div>').join('');
+  $('lanes').setAttribute('aria-label',`Timeline of 24 jobs on ${k} worker${k>1?'s':''}, finished in ${p.end} seconds`);
+  $('axis').innerHTML=[0,.5,1].map(f=>`<span>${Math.round(p.end*f)} s</span>`).join('');
+  $('sum').textContent=(k>1?`One worker would need ${one} s; ${k} finish in ${p.end} s. `:'')+(brk?'Job 7 fails (red), waits two seconds, then runs again (outlined) while the rest carry on. ':'')+'Simulated run.';
+};
+$('wk').oninput=$('brk').onchange=flow;
+const lo=new ResizeObserver(flow);lo.observe($('lanes'));flow();
+
+/* contact */
+const to='Hollyray1958@gmail.com';
+$('copyMail').onclick=e=>copy(e.currentTarget,to);
+$('brief').onsubmit=e=>{
+  e.preventDefault();
+  const need=[...e.target.querySelectorAll(':checked')].map(x=>x.value),msg=$('msg').value.trim();
+  if(!need.length&&!msg){$('formNote').textContent='Tick an interest or write a line first, so the draft has something in it.';$('msg').focus();return}
+  location.href=`mailto:${to}?subject=${encodeURIComponent('Project: '+(need.join(', ')||'new enquiry'))}&body=${encodeURIComponent((need.length?'Interested in: '+need.join(', ')+'\n\n':'')+msg)}`;
+  $('formNote').textContent=`If no draft opened, write to ${to}.`;
+};
+
+/* footer scene */
+seed=19;let tr='';
+for(let x=-10;x<1450;x+=13+rnd()*17){const h=24+rnd()*44,w=h*.3;tr+=`<path fill="${rnd()>.5?'#0d4a54':'#135a63'}" d="M${x} ${252-h}l${w*.6} ${h*.5}h${-w*.25}l${w*.65} ${h*.5}h${-w*2}l${w*.65} ${-h*.5}h${-w*.25}z"/>`}
+$('trees').innerHTML=tr;
+let br='<path stroke="#03222a" stroke-width="9" d="M180 226Q720 196 1300 226" fill="none"/>';
+const deck=x=>226-30*(1-((x-740)/560)**2);
+for(let i=1;i<=13;i++){const y=34+i*5;for(const s of[-1,1]){const x=720+s*(40+i*33);br=`<path stroke="#f6fcfb" stroke-width="1.6" d="M${720+i*.5} ${y}L${x} ${deck(x)}"/>`+br}}
+$('bridge').innerHTML=br+'<path fill="#03222a" d="M722 14l20 254h-34z"/><path fill="#24505a" d="M722 14l-14 254h12z"/>';
+}
+</script>
 </body>
 </html>
